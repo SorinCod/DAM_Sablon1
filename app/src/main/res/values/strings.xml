@@ -41,4 +41,9 @@
     <string name="da">Da</string>
     <string name="nu">Nu</string>
     <string name="toast_stearsa">Sarcină ștearsă</string>
+
+    <string name="toast_medie">Durata medie: %1$.2f ore</string>
+    <string name="toast_nicio_sarcina">Nu există sarcini</string>
+    <string name="toast_cea_mai_lunga">Cea mai lungă: %1$s (%2$.1f ore)</string>
+    <string name="text_deschideri">Aplicația a fost deschisă de %1$d ori</string>
 </resources>

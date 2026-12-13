@@ -1,11 +1,14 @@
 package ro.ase.dam_subiect1;
 
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
 import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -30,6 +33,7 @@ import java.util.concurrent.Executors;
 //   3. SharedPreferences (SetariUtils)
 //   4. Butoane cu operatii pe baza de date (fiecare: dao.ceva() -> afiseaza(...))
 //   5. Date din internet (ReteaUtils + ExecutorService + Handler)
+//   6. EXEMPLE SUPLIMENTARE (metode gata scrise, de copiat la nevoie)
 // Cauta cu Ctrl+F dupa "CERINTA TIP".
 // =====================================================================
 public class MainActivity extends AppCompatActivity {
@@ -37,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
     // DE ADAPTAT: adresa primita in enunt
     private static final String URL_DATE = "https://jsonplaceholder.typicode.com/todos?_limit=5";
     private static final int DIMENSIUNE_IMPLICITA = 20;
+    private static final String CHEIE_DOAR_NEFINALIZATE = "doarNefinalizate";
 
     private SarcinaDao dao;
     private final List<Sarcina> listaAfisata = new ArrayList<>();
@@ -217,6 +222,7 @@ public class MainActivity extends AppCompatActivity {
                 try {
                     String json = ReteaUtils.downloadText(URL_DATE);
                     List<Sarcina> importate = ReteaUtils.parsareJsonLista(json);
+                    // lista "ingropata" { "cheie": [ ... ] }:  ReteaUtils.parsareJsonListaInObiect(json, "cheie")
                     // pentru XML:  ReteaUtils.parsareXml(text)
                     dao.insertAll(importate);
                     List<Sarcina> toate = dao.getAll();
@@ -265,6 +271,150 @@ public class MainActivity extends AppCompatActivity {
         dao.insert(new Sarcina("Proiect licență", 5, 10.0, false));
         dao.insert(new Sarcina("Pregătire test", 4, 3.5, false));
         dao.insert(new Sarcina("Curățenie", 1, 1.5, false));
+    }
+
+    // =================================================================
+    // 6. EXEMPLE SUPLIMENTARE
+    // Metode gata scrise, NEFOLOSITE in aceasta aplicatie (doar de copiat).
+    // Primesc butoanele/campurile ca parametri, deci le folosesti asa in onCreate:
+    //   exempluButonStatistica(findViewById(R.id.btnStatistica_NumePrenume));
+    // sau copiezi doar continutul lor in onCreate.
+    // =================================================================
+
+    // CERINTA TIP: BUTON STATISTICA (Toast cu o valoare calculata: medie / suma / numar)
+    private void exempluButonStatistica(Button buton) {
+        buton.setOnClickListener(v -> {
+            if (dao.count() == 0) {
+                Toast.makeText(this, R.string.toast_nicio_sarcina, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            double media = dao.mediaDurata();
+            // alte variante: dao.totalOre(), dao.sumaPrioritateOriDurata(), dao.countFinalizate()
+            Toast.makeText(this, getString(R.string.toast_medie, media), Toast.LENGTH_LONG).show();
+        });
+    }
+
+    // CERINTA TIP: SELECTARE INTERVAL CU ZECIMALE (parseDouble + parametri double)
+    private void exempluIntervalZecimal(Button buton, EditText etMin, EditText etMax) {
+        buton.setOnClickListener(v -> {
+            try {
+                double min = Double.parseDouble(etMin.getText().toString().trim().replace(',', '.'));
+                double max = Double.parseDouble(etMax.getText().toString().trim().replace(',', '.'));
+                afiseaza(dao.getByDurata(min, max));
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, R.string.eroare_numar, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    // CERINTA TIP: STERGERE SUB PRAG INTREG (parseInt + "<")
+    private void exempluStergereSubPrag(Button buton, EditText etPrag) {
+        buton.setOnClickListener(v -> {
+            try {
+                int prag = Integer.parseInt(etPrag.getText().toString().trim());
+                int sterse = dao.deletePrioritateMaiMica(prag);
+                Toast.makeText(this, getString(R.string.toast_sterse, sterse), Toast.LENGTH_SHORT).show();
+                afiseaza(dao.getAll());
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, R.string.eroare_numar, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    // CERINTA TIP: MODIFICARE PROCENTUALA DUPA LITERA (reducere 10% = 0.9 ; scumpire 20% = 1.2)
+    private void exempluModificareProcent(Button buton, EditText etLitera) {
+        buton.setOnClickListener(v -> {
+            String litera = etLitera.getText().toString().trim();
+            if (litera.isEmpty()) {
+                Toast.makeText(this, R.string.eroare_text, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            int modificate = dao.modificaDurataProcent(litera, 0.9);
+            Toast.makeText(this, getString(R.string.toast_modificate, modificate), Toast.LENGTH_SHORT).show();
+            afiseaza(dao.getAll());
+        });
+    }
+
+    // CERINTA TIP: CEL MAI MARE / CEL MAI MIC ELEMENT (un singur obiect, poate fi null)
+    private void exempluCeaMaiLunga(Button buton) {
+        buton.setOnClickListener(v -> {
+            Sarcina s = dao.getCeaMaiLunga();
+            if (s == null) {
+                Toast.makeText(this, R.string.toast_nicio_sarcina, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Toast.makeText(this, getString(R.string.toast_cea_mai_lunga, s.titlu, s.durataOre),
+                    Toast.LENGTH_LONG).show();
+        });
+    }
+
+    // CERINTA TIP: FILTRU SALVAT IN SHAREDPREFERENCES (CheckBox / Switch) + APLICAT LA PORNIRE
+    // CompoundButton = merge si cu CheckBox, si cu Switch
+    // apelezi in onCreate DUPA crearea adapter-ului
+    private void exempluFiltruSalvat(CompoundButton cbFiltru, Button btnSalveaza) {
+        cbFiltru.setChecked(SetariUtils.citesteBoolean(this, CHEIE_DOAR_NEFINALIZATE, false));
+        aplicaFiltruSalvat();
+
+        btnSalveaza.setOnClickListener(v -> {
+            SetariUtils.salveazaBoolean(this, CHEIE_DOAR_NEFINALIZATE, cbFiltru.isChecked());
+            Toast.makeText(this, R.string.toast_setari, Toast.LENGTH_SHORT).show();
+            aplicaFiltruSalvat();
+        });
+    }
+
+    private void aplicaFiltruSalvat() {
+        boolean doarNefinalizate = SetariUtils.citesteBoolean(this, CHEIE_DOAR_NEFINALIZATE, false);
+        afiseaza(doarNefinalizate ? dao.getNefinalizate() : dao.getAll());
+    }
+
+    // CERINTA TIP: NUMAR DE DESCHIDERI ALE APLICATIEI (SharedPreferences)
+    // apelezi O SINGURA DATA in onCreate
+    private void exempluNumarDeschideri(TextView tvInfo) {
+        int deschideri = SetariUtils.incrementeazaDeschideri(this);
+        tvInfo.setText(getString(R.string.text_deschideri, deschideri));
+    }
+
+    // CERINTA TIP: CLICK LUNG -> MODIFICARE DIRECTA IN ROOM (fara formular)
+    private void exempluClickLungInverseaza(ListView lv) {
+        lv.setOnItemLongClickListener((parent, view, position, id) -> {
+            Sarcina s = listaAfisata.get(position);
+            dao.inverseazaFinalizata(s.id);
+            afiseaza(dao.getAll());
+            return true;
+        });
+    }
+
+    // CERINTA TIP: DESCARCARE IMAGINE IN IMAGEVIEW (fundal + handler)
+    private void exempluDescarcaImagine(Button buton, ImageView ivImagine, String url) {
+        buton.setOnClickListener(v -> executor.execute(() -> {
+            try {
+                Bitmap imagine = ReteaUtils.downloadImage(url);
+                handler.post(() -> ivImagine.setImageBitmap(imagine));
+            } catch (Exception e) {
+                handler.post(() -> Toast.makeText(this, getString(R.string.eroare_import, e.getMessage()),
+                        Toast.LENGTH_LONG).show());
+            }
+        }));
+    }
+
+    // CERINTA TIP: IMPORT XML DIN INTERNET (fundal + parsare XML + Room)
+    private void exempluImportXml(Button buton, String url) {
+        buton.setOnClickListener(v -> executor.execute(() -> {
+            try {
+                String xml = ReteaUtils.downloadText(url);
+                List<Sarcina> importate = ReteaUtils.parsareXml(xml);
+                dao.insertAll(importate);
+                List<Sarcina> toate = dao.getAll();
+                handler.post(() -> {
+                    afiseaza(toate);
+                    Toast.makeText(this, getString(R.string.toast_importate, importate.size()),
+                            Toast.LENGTH_SHORT).show();
+                });
+            } catch (Exception e) {
+                handler.post(() -> Toast.makeText(this, getString(R.string.eroare_import, e.getMessage()),
+                        Toast.LENGTH_LONG).show());
+            }
+        }));
     }
 
     @Override
