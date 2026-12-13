@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">Sarcini_CodirlaSorin</string>
+
+    <string name="titlu_format">Sarcinile lui %1$s</string>
+    <string name="nume_implicit">Anonim</string>
+
+    <string name="hint_nume">Numele utilizatorului</string>
+    <string name="hint_dimensiune">Dimensiune text (sp)</string>
+    <string name="btn_salveaza_setari">Salvează setările</string>
+
+    <string name="hint_text">Titlu / literă</string>
+    <string name="hint_min">Min / prag</string>
+    <string name="hint_max">Max</string>
+
+    <string name="btn_adauga">Adaugă</string>
+    <string name="btn_toate">Toate</string>
+    <string name="btn_dupa_titlu">După titlu</string>
+    <string name="btn_interval">Interval prioritate</string>
+    <string name="btn_sterge">Șterge lungi</string>
+    <string name="btn_creste">Crește prioritatea</string>
+    <string name="btn_import">Importă din internet</string>
+
+    <string name="sarcina_noua">Sarcină nouă</string>
+    <string name="toast_adaugata">Sarcină adăugată</string>
+    <string name="toast_sterse">Sarcini șterse: %1$d</string>
+    <string name="toast_modificate">Sarcini modificate: %1$d</string>
+    <string name="toast_importate">Sarcini importate: %1$d</string>
+    <string name="toast_setari">Setările au fost salvate</string>
+    <string name="eroare_numar">Introdu valori numerice valide</string>
+    <string name="eroare_text">Completează câmpul Titlu / literă</string>
+    <string name="eroare_import">Eroare la import: %1$s</string>
+
+    <string name="item_prioritate">Prioritate: %1$d</string>
+    <string name="item_durata">%1$.1f ore</string>
+    <string name="item_finalizata">Finalizată</string>
+    <string name="item_in_lucru">În lucru</string>
+
+    <string name="toast_detalii">%1$s – prioritate %2$d, %3$.1f ore, %4$s</string>
+    <string name="dialog_titlu">Ștergere</string>
+    <string name="dialog_mesaj">Ștergi sarcina „%1$s”?</string>
+    <string name="da">Da</string>
+    <string name="nu">Nu</string>
+    <string name="toast_stearsa">Sarcină ștearsă</string>
+</resources>
